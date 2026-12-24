@@ -143,3 +143,53 @@ crack structure; red-heart-as-marker hypothesis (no scalar mapping specified).
 Combined with CRACK_REPORT + phys_sweep, the one-bit-per-emoji reading space
 around the crack (all single channels x natural orders x gauge resolutions)
 is now thoroughly covered and negative.
+
+## Crack NEW families (a)-(d) — DEAD (2026-12-24, crack-newfam subagent)
+Re-anchored on the REFINED crack (results/crack_permutation.json: cluster 1 =
+ONE 6-cycle 100A→101A→102A→100B→101B→102B→100A with the 102→100 side-flip
+leg, cluster 2 = two 2-cycles, ODD parity; true B-offset 179.748°). Does NOT
+re-run k_harness/phys_sweep/crack_scalars/crack_orders/crack_orders2.
+Script: experiments/crack_newfam.py; record: results/crack_newfam.json
+(family_counts GA=150, GB=140, GC=134, GD=196). 620 unique scalars through
+check_int (d/k/c) + 126 geometry POINT tests. ALL NEGATIVE (0 hits).
+- GA (6-cycle as group-theoretic object, non-bit assemblies): order/sign/
+  cycle-type invariants (7 transpositions, 6^6, 6!/7!/10!, C(10,6), sign −1),
+  permutation-matrix trace/det/permanent + charpoly digits, Lehmer codes
+  (factorial number system) of the 6-cycle, its inverse, and the full 10-slot
+  permutation, slot-index displacement invariants (sum=0, abs=24, sq=66,
+  prod=3840, ±12 split; pair-level abs=12/prod=4), string+byte hash
+  assemblies (6 digest fns × cycle/permutation strings), σ^i rotations
+  (i=0..5, both directions) of the cycle glyph order, sha256 of the
+  full-permutation-reordered 256-glyph streams (C/P/S orders × 4 byte
+  encodings, + crack-only P/S). Hashing of reordered streams is new here
+  (earlier tracks only packed ints directly). 0 hits.
+- GB (red heart @ 100B marker): pos/slot-linear-index/kk/aid/disp/margin/
+  cx/cy/dx/dy/rad/bear/codepoint scalars (0x2764, 0xFE0F, 0x2764FE0F; note
+  100B→185 and 102A→188 linear indices coincide with pos 185/pos0 188 —
+  flagged, no cash-out), ranks among the 10 displaced cells (disp/margin/
+  |dang|, asc+desc; heart = 2nd by disp, behind pos 190 @1023px), string
+  hashes ("red heart", "❤", "100B", "102A", "189", "1006", "1005.5"…),
+  LCG 8B/32B from 13 marker seeds, NEW side-FLIP channel (claimed side ≠
+  physical side; exactly 2 ones = the 102→100 leg) as 256-bit MSB/LSB and
+  10-bit reads, heart claimed→physical displacement vector (−814,+595). 0 hits.
+- GC (crack geometry as POINTS, not scalars): 126 candidate points — (cx,cy)
+  and (dx,dy) of all 10 crack cells at scales ×1/2/4/256/65536, negated
+  (dx,dy), cluster centroids + centroid deltas (cluster1/cluster2/all-10),
+  (kk,side) lattice points of the 5 crack pairs — NONE on secp256k1
+  (0/126), so no R/Q equality or small-multiple (m·G/m·R/m·Q ≤ 65535)
+  structure exists in any of these constructions; plus raw cx/cy/dx/dy
+  scalar assemblies (singles, negations, abs, dec concat, 8+8-byte pair
+  BE/LE) which no earlier track had tested. 0 hits.
+- GD (corrected offsets as scalars/seeds): round(f·10^k), k∈{0..8}, of all 8
+  lattice-model floats (F3 only truncated with int(); round yields the
+  refined 179748 vs truncation 179747 etc.), refined rounded constants
+  (179.748, 49.738, 49.741, 0.078, ang std 0.605/0.669, rad std 4.46/4.57,
+  antipodal defect 0.33018, arm sum 179.8253 / midpoint 89.9127, winding
+  12.71/13.96), arcsec (647091/647092) + radian/grad conversions, LCG seeds
+  + sha256 of "179.748"/"49.738"/full-precision model strings. 0 hits.
+Boundary honesty: hash families = 6 standard digests only (sha256/sha512/
+sha1/md5/blake2b/blake2s); non-integer scalars tested at decimal scales
+1..10^8 only; points tested only at integer pixel/centroid constructions
+(no curve-lifting, which is measure-zero anyway). Full-coverage negative
+for the four specified families; combined with the ledger above, every
+crack-derived reading family tried to date is exhausted and negative.
