@@ -26,8 +26,8 @@ jobs:
     name: oracle + data integrity
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install deps
@@ -42,8 +42,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.candidate != ''
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install deps
@@ -83,7 +83,7 @@ jobs:
           if not hits:
               print("NOT A HIT: candidate is neither d (dG==Q), k (x(kG)==r), nor c (cR==Q).")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: result-submission
@@ -104,8 +104,8 @@ jobs:
           - hs_transforms
           - nine_orders
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install deps
@@ -114,7 +114,7 @@ jobs:
         run: python experiments/${{ matrix.experiment }}.py
       - name: Upload result JSON
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: result-${{ matrix.experiment }}
           path: results/${{ matrix.experiment }}.json
