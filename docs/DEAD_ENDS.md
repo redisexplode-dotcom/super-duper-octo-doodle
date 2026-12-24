@@ -51,25 +51,42 @@ switchboard scrypt lock (sweep_three running).
   timber/copper by subagent but those specific fixes are dead (covered by
   sweep_two + 32-matrix).
 
-## Image / geometry — open (subagent tracks)
-- Phyllotaxis CRACK confirmed (anomaly subagent, pixel-verified): 5 displaced
-  pairs {100,101,102,108,109} = cells 185-190, 201-204. Structure: 3-cycle
-  (185→187→190→185 on claimed slots) + transposition (201↔203) = ODD parity.
-  Angular-only (radii fit √-law ±10px). Leading hypothesis: crack resolves the
-  A/B arm gauge ambiguity (author: "does globally swapping the two arms
-  preserve the answer?" + "two classes needing exactly one bit").
+## Image / geometry — crack REFINED + exhaustively swept (NEGATIVE for d/k/c)
+- Phyllotaxis CRACK confirmed + pixel-refined (geometry subagent, 2026-12-24):
+  5 displaced pairs {100,101,102,108,109} = cells 185-190, 201-204. TRUE
+  B-arm offset = 179.748° (old scripts' 177.38/170.05 were WRONG). Refined
+  permutation (supersedes coarse 3-cycle estimate): cluster 1 is ONE 6-CYCLE
+  100A→101A→102A→100B→101B→102B→100A (the 102→100 leg flips sides), cluster 2
+  is TWO 2-cycles 108A↔109A AND 108B↔109B. Total ODD parity. Red heart
+  (pos189) physically at slot 100B (claimed 102A), displaced 1006px.
+  246/256 glyphs on claimed slots; exactly the 10 crack cells aren't.
+  disp_px ~660-695px = one 49.74° lattice site (arc len at r~780).
+- CONCLUSION: crack is a positional ANTI-TRANSCRIPTION CHECKSUM ("the data
+  speaks for itself"), NOT a scalar source. Does not yield d/k/c under any
+  tested reading. Open-but-unproven: arm-crossing 6-cycle may break A/B gauge;
+  odd-parity / red-heart placement as marker. Would need correct read order +
+  bit channel to cash out — sweeps did not find one.
+- k_harness.py on PHYSICAL table (cells256_physical.json): 420 scalars, 0 hits
+  (same as claimed baseline).
+- phys_sweep.py: arm channel (physical/claimed/arm-swap gauge) × 17 read
+  orders (radius in/out, angle N/E/S/W cw+ccw, physical pair, arm-separated,
+  5 fold variants) × {msb,lsb,bitrev,comp} + other channels = 153 unique
+  scalars, 0 hits.
+- Fold/shell: crack is NOT at a radius shell boundary — two interleaved
+  clusters (100-102 @ r~776-784, 108-109 @ r~806-810) separated by clean
+  pairs 103-107 at same ~3.9px/pair spacing. Winding at crack 12.71-13.96
+  turns (non-integer). No fold ordering yielded a scalar.
+- sel9→H CONFIRMED unaffected: sel9 ∩ crack = ∅, HS byte-identical from
+  physical file (1dffd7ff…0d080f). H-as-scalar still hits no role.
 - Tone-crack correlation NEGATIVE: no crack cell is a local gray outlier
   (band 755-835 |z|>2 empty). Crack is positional, not tonal.
 - cells256.json cx/cy are PHYSICAL (measured ink centroids), so radial
   (in-out) reading by position is unaffected by the slot mislabeling; the
   crack matters only for slot/lattice-site-based reading.
-- sel9 (pos 11,41,43,91,137,161,171,177,217) all arm A; codepoint low bytes
-  reproduce HS exactly. Not in crack set → H unaffected by crack.
-- k_harness.py (committed): 7 bit-channels (arm, tone_med, tone_mean, zwj,
-  tone_mod, has_mod, parity_pos) × 5 read-orders (pos, radius, radius_out,
-  angle, pair) × head/tail 8/16/32/64/72B truncations × big/little endian.
-  Baseline on CLAIMED geometry: 420 scalars, 0 hits. Re-run against
-  cells256_physical.json when the geometry subagent delivers it.
+- k_harness.py channel/order space: 7 bit-channels (arm, tone_med, tone_mean,
+  zwj, tone_mod, has_mod, parity_pos) × 5 read-orders (pos, radius,
+  radius_out, angle, pair) × head/tail 8/16/32/64/72B truncations × big/little
+  endian. Claimed baseline 420/0; physical table 420/0 (see above).
 - Community 160-seat phy-fork: 0 hits (ANALYSIS.md). Their "lattice" hits are
   unrelated math. The crack is NOVEL relative to all public work.
 - Community repos quiet: SecretAdmirere last commit Dec 4; agntn/puzzles
@@ -85,3 +102,44 @@ Prize live: bc1qrpn28qa82uyjg37dvsz3w7wpm3kpdea957nm9p, 800,000 sats, unspent
 (block 954728). Solve requires image-derived k (or c). Algebra is exhausted;
 the answer is in the pixels. Two subagent tracks (geometry/crack, H/k) +
 sweep_three are the only live compute.
+
+## Crack-derived scalar/order families — DEAD (2026-12-24, crack-candidates subagent)
+Complements CRACK_REPORT.md (geometry track: k_harness-physical 420 +
+phys_sweep 153, also 0 hits). This track enumerated every scalar/order family
+derivable from the crack itself; 2,270 unique scalars through check_int
+(d/k/c), ALL NEGATIVE. Scripts: experiments/crack_scalars.py,
+crack_orders.py, crack_orders2.py; records: results/crack_scalars.json,
+crack_orders.json, crack_orders2.json.
+- F1 index sets: crack pos {185-190,201-204} (+0-based), pair_n {100,101,102,
+  108,109}, k=pair_n-8 {92,93,94,100,101}, aids, codepoints (full/low, per
+  glyph/concat BE+LE), singles/sums/prods/XORs, dec+hex concatenations
+  (fwd/rev), per-pair and per-cell products, sigma-cycle-ordered streams
+  (6-cycle, transpositions, variants). 0 hits.
+- F2 read orders: slot orders C (claimed==pos), P (physical occupants),
+  S (sigma applied to labels) x 28 channels x 10 int variants (whole/head8/
+  head16/tail8/tail16 bytes BE+LE) + geometry orders pos/radius_in/radius_out/
+  angle x same. Supplement: channel-pair XOR, 2-bit interleaves (512-bit mod
+  N), 4-channel XOR. 0 hits.
+- F3 angles: fitted model b0/step/B0/C0 both arms, task constants (90.05,
+  49.73946, 50.6057, 75.4179, 177, 49.74), crack angle_deg/bear, dang/disp/
+  margin px, scales x1..x1e8, round; LCG-seed expansions (8B/32B) from 5
+  seeds. 0 hits.
+- F4 arm gauge: ALL 2^5=32 local A/B assignments at pairs {100,101,102,108,
+  109}: arm-bit flip on 7 orders + within-pair glyph swap on C/P/S (primary
+  channels) + combined flip&swap; global arm complement (7 orders), global
+  128-pair swap (3 slot orders x 4 channels), global complement+swap combo.
+  0 hits.
+- F5 radii/counts: crack radii x{1,10,100,1000}, squares, phys-vs-claimed
+  deltas, sqrt-law residuals, sum/prod/XOR/concat of radius*100, shell counts
+  (256/128/5/10/6/2/3/...). 0 hits.
+- F6 bounded crack x {r,s,z} algebra: 12 crack bases x 10 ops (x_s, x_r, x_z,
+  +/-z, x_s+z, x_r+z, x_s-z, neg, inv). 0 hits.
+- Bonus: crack-only 10-bit reads (4 primary channels) + 16/32-bit padded
+  variants + all 32 gauges. 0 hits.
+NOT covered (honest boundary): interleaves/XORs beyond the 4 primary channels;
+permutations applied to geometry-order reads (label-independent by
+construction); non-crack radii/angles as scalars; pixel stego beyond the
+crack structure; red-heart-as-marker hypothesis (no scalar mapping specified).
+Combined with CRACK_REPORT + phys_sweep, the one-bit-per-emoji reading space
+around the crack (all single channels x natural orders x gauge resolutions)
+is now thoroughly covered and negative.
