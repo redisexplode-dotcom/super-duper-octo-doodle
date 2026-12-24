@@ -1,0 +1,135 @@
+name: phy-ci
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: "Optional candidate scalar (hex, 0x-prefixed, or base64 32 bytes) to submit for oracle verification"
+        required: false
+        default: ""
+      answer:
+        description: "Optional free-form answer note to record alongside the CI run"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phy-ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  oracle:
+    name: oracle + data integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: python -m pip install --quiet coincurve
+      - name: Oracle self-test
+        run: python tools/oracle.py
+      - name: Data integrity
+        run: python tools/integrity.py
+
+  submit:
+    name: submit candidate (manual)
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.candidate != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: python -m pip install --quiet coincurve
+      - name: Verify submitted candidate
+        env:
+          CANDIDATE: ${{ github.event.inputs.candidate }}
+          ANSWER: ${{ github.event.inputs.answer }}
+        run: |
+          python - <<'PY'
+          import os, sys, json
+          sys.path.insert(0, "tools")
+          import oracle
+          raw = os.environ["CANDIDATE"].strip()
+          answer = os.environ.get("ANSWER", "")
+          if raw.lower().startswith("0x"):
+              raw = raw[2:]
+          try:
+              c = int(raw, 16)
+          except ValueError:
+              import base64
+              c = int.from_bytes(base64.b64decode(raw), "big")
+          hits = oracle.check_int(c)
+          out = {"candidate": hex(c % oracle.N), "roles": hits, "answer": answer}
+          if hits:
+              recs = [oracle.report_hit(c % oracle.N, role, "workflow_dispatch submission") for role in hits]
+              out["recoveries"] = recs
+              out["verified"] = any(r["verification"].get("ok") for r in recs)
+          print(json.dumps(out, indent=2))
+          os.makedirs("results", exist_ok=True)
+          with open(os.path.join("results", "submission.json"), "w", encoding="utf-8") as fh:
+              json.dump(out, fh, indent=2)
+          sm = os.environ.get("GITHUB_STEP_SUMMARY")
+          if sm:
+              with open(sm, "a", encoding="utf-8") as fh:
+                  fh.write("### submission\n\n```json\n" + json.dumps(out, indent=2) + "\n```\n")
+          if not hits:
+              print("NOT A HIT: candidate is neither d (dG==Q), k (x(kG)==r), nor c (cR==Q).")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-submission
+          path: results/submission.json
+          if-no-files-found: warn
+
+  sweep:
+    name: sweep ${{ matrix.experiment }}
+    needs: oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        experiment:
+          - torus_fold
+          - klein4
+          - hs_transforms
+          - nine_orders
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: python -m pip install --quiet coincurve
+      - name: Run ${{ matrix.experiment }}
+        run: python experiments/${{ matrix.experiment }}.py
+      - name: Upload result JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.experiment }}
+          path: results/${{ matrix.experiment }}.json
+          if-no-files-found: warn
+      - name: Report
+        if: always()
+        run: |
+          python - <<'PY'
+          import glob, json, os
+          path = "results/${{ matrix.experiment }}.json"
+          if not os.path.exists(path):
+              print("no result file"); raise SystemExit(1)
+          r = json.load(open(path, encoding="utf-8"))
+          print(json.dumps({k: r[k] for k in ("sweep", "elapsed_s", "unique_scalars_checked", "streams_generated") if k in r}, indent=2))
+          print("hits:", len(r.get("hits", [])))
+          if r.get("hits"):
+              print("HITS PRESENT — see artifact and step summary")
+          PY
